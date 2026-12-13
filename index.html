@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LA VEINE — Système de Captation du Valenciennois (2041)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --bg:#FBF7F4; --bg2:#F3ECE6; --card:#FFFFFF; --line:#E7DDD4;
+  --ink:#2A2F3A; --muted:#5E6675;
+  --rose:#B8324F; --rose-soft:#FBE6EA;
+  --teal:#0E7C66; --teal-soft:#DDF3EC;
+  --amber:#9A5B00; --amber-soft:#FCEFD2;
+  --blue:#2F5D8C; --blue-soft:#E3EEF8;
+}
+*{box-sizing:border-box;margin:0}
+html{font-size:17px}
+body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);line-height:1.55;min-height:100vh;display:flex;flex-direction:column;
+  background:radial-gradient(circle at 12% 8%,#FDE9E4 0,transparent 38%),radial-gradient(circle at 92% 18%,#E3EEF8 0,transparent 36%),var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hidden{display:none!important}.off{opacity:0!important}
+
+header{background:var(--card);border-bottom:1px solid var(--line);padding:.7rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;font-size:.88rem}
+.tag{display:inline-flex;align-items:center;gap:.4rem;background:var(--rose-soft);color:var(--rose);font-weight:800;padding:.25rem .7rem;border-radius:99px}
+.hl{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.chip{background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:.2rem .8rem;font-weight:700;color:var(--blue)}
+.chip:hover{background:var(--blue-soft)}
+#systemClock{font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+
+main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:1.5rem 1.2rem;display:grid;grid-template-columns:1fr;gap:1.5rem;align-items:start}
+@media(min-width:1000px){main{grid-template-columns:4fr 5fr 3fr}}
+section{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:1.2rem;box-shadow:0 6px 20px rgba(120,80,60,.07)}
+h1{font-size:1.6rem;font-weight:800;display:flex;align-items:center;gap:.5rem}
+h1 i{color:var(--rose)}
+h2{font-size:1rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.8rem}
+h2 small{font-size:.78rem;font-weight:700;color:var(--muted)}
+.ver{font-size:.78rem;font-weight:700;background:var(--bg2);border-radius:99px;padding:.1rem .6rem;color:var(--muted)}
+.lead{font-size:.95rem;color:var(--muted);margin-top:.4rem}
+.status{margin-top:.9rem;padding-top:.8rem;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;font-size:.88rem;gap:.5rem}
+.live{color:var(--teal);font-weight:800;display:flex;align-items:center;gap:.4rem}
+.dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+.row{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:.35rem;gap:.5rem}
+.row b{font-weight:800}
+.bar{height:.85rem;background:var(--bg2);border-radius:99px;overflow:hidden}
+.bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,#E9788D,#F2B45A,#4FB8A0);transition:width .5s}
+.note{font-size:.82rem;color:var(--muted);margin-top:.4rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1rem 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:.8rem}
+.stat span{font-size:.78rem;font-weight:700;color:var(--muted)}
+.stat strong{display:block;font-size:1.5rem;font-weight:800;line-height:1.2}
+.sensors{background:var(--blue-soft);border-radius:16px;padding:.9rem;font-size:.9rem}
+.sensors h3{font-size:.85rem;font-weight:800;color:var(--blue);margin-bottom:.5rem;display:flex;justify-content:space-between}
+
+.map{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-bottom:.8rem}
+.zone{border-radius:14px;padding:.7rem;text-align:center;font-size:.9rem;font-weight:700;border:1px solid var(--line)}
+.zone small{display:block;font-size:.8rem;font-weight:700}
+.z-sat{background:var(--bg2);color:var(--muted)}.z-sat small{color:var(--rose)}
+.z-ok{background:var(--teal-soft);color:var(--teal);border-color:#A9DCCB;cursor:pointer}.z-ok:hover{background:#C9EBDF}
+.z-res{background:#fff;color:var(--muted);border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:4px;margin-right:.3rem;vertical-align:-1px}
+
+.phoneWrap{display:flex;justify-content:center}
+.phone{width:100%;max-width:400px;background:#fff;border:6px solid #E3D8CE;border-radius:44px;padding:.8rem;box-shadow:0 14px 40px rgba(120,80,60,.16);position:relative;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 .8rem .4rem;font-size:.78rem;font-weight:700;color:var(--muted)}
+.lamp{display:flex;align-items:center;gap:.35rem;background:var(--bg2);border-radius:99px;padding:.1rem .7rem;font-size:.72rem}
+.lamp i{width:.5rem;height:.5rem;border-radius:50%;background:var(--rose);animation:pulse 1.6s infinite}
+#veinBar{height:.4rem;border-radius:99px;margin:0 .3rem .7rem;background:linear-gradient(90deg,#F4B6C2,#9ED8C8,#F4B6C2,#9ED8C8);background-size:300% 100%;animation:flow 5s ease infinite}
+@keyframes flow{50%{background-position:100% 0}}
+#appContainer{background:var(--bg);border-radius:30px;border:1px solid var(--line);padding:1rem;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:.9rem}
+.revenue{background:#fff;border:1px solid var(--line);border-radius:20px;text-align:center;padding:.9rem}
+.revenue small{font-size:.8rem;font-weight:700;color:var(--muted)}
+#revenueDisplay{font-size:2.2rem;font-weight:800;color:var(--teal);line-height:1.2}
+#proofStatus{display:inline-block;margin-top:.4rem;font-size:.82rem;font-weight:700;background:var(--teal-soft);color:var(--teal);border-radius:99px;padding:.2rem .8rem}
+.cam{position:relative;aspect-ratio:16/9;background:#EFE6DE;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+#webcam{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.corner{position:absolute;width:18px;height:18px;border:3px solid var(--blue);pointer-events:none;border-radius:4px}
+.tl{top:10px;left:10px;border-right:0;border-bottom:0}.tr{top:10px;right:10px;border-left:0;border-bottom:0}
+.bl{bottom:10px;left:10px;border-right:0;border-top:0}.br{bottom:10px;right:10px;border-left:0;border-top:0}
+#arBox{position:absolute;width:7rem;height:7rem;border:2px solid var(--teal);border-radius:14px;padding:.25rem;display:flex;flex-direction:column;justify-content:space-between;transition:all .4s;pointer-events:none;background:rgba(14,124,102,.06)}
+#arBox span{font-size:.65rem;font-weight:800;background:#fff;color:var(--teal);border-radius:6px;padding:0 .3rem}
+#arBox span:last-child{align-self:flex-end}
+#camFallback{position:absolute;inset:0;background:#EFE6DE;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.8rem;font-size:.88rem;color:var(--muted)}
+#camFallback i{font-size:1.6rem;margin-bottom:.4rem;color:#A99B8E}
+#recBadge{position:absolute;top:.5rem;left:.5rem;background:var(--rose);color:#fff;font-size:.72rem;font-weight:800;padding:.15rem .6rem;border-radius:99px;transition:opacity .3s;display:flex;align-items:center;gap:.35rem}
+#recBadge::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:#fff;animation:pulse 1s infinite}
+.mh{display:flex;justify-content:space-between;font-size:.88rem;font-weight:800;margin-bottom:.5rem}
+.mh span:last-child{color:var(--blue);font-weight:700;font-size:.8rem}
+#missionList{display:flex;flex-direction:column;gap:.5rem}
+.mission{width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:.7rem .8rem;transition:border-color .2s,background .2s}
+.mission:hover{border-color:#D3C4B7}
+.mission.active{border-color:var(--rose);background:var(--rose-soft)}
+.mission .t{display:flex;justify-content:space-between;font-weight:800;font-size:.95rem;gap:.5rem}
+.mission .t b{color:var(--teal)}
+.mission .d{font-size:.82rem;color:var(--muted)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.act{border-radius:16px;padding:.7rem .3rem;font-weight:800;font-size:.85rem;display:flex;flex-direction:column;align-items:center;gap:.2rem;border:2px solid transparent;transition:transform .1s}
+.act:active{transform:scale(.97)}
+.go{background:var(--teal);color:#fff}.go:hover{background:#0B6955}
+.no{background:var(--rose-soft);color:var(--rose);border-color:#F0B8C3}.no:hover{background:#F8D5DC}
+.end{background:#fff;color:var(--ink);border-color:var(--line)}.end:hover{background:var(--bg2)}
+#horsCorpusBtn{width:100%;background:#fff;border:2px solid var(--rose);color:var(--rose);border-radius:20px;padding:.8rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;text-align:left;font-weight:800;transition:background .2s}
+#horsCorpusBtn:hover{background:var(--rose-soft)}
+#horsCorpusBtn .ic{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--rose);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+#horsCorpusBtn small{display:block;font-weight:600;color:var(--muted);font-size:.8rem}
+#horsCorpusBtn em{font-style:normal;font-size:.72rem;background:var(--amber-soft);color:var(--amber);border-radius:99px;padding:.15rem .6rem}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;font-weight:700;padding-top:.6rem;border-top:1px dashed var(--line);gap:.5rem}
+.ok{color:var(--teal)}.bad{color:var(--rose)}.warn{color:var(--amber)}.idle{color:var(--muted)}
+#usbStatus{color:var(--amber);cursor:pointer}
+
+#shutter{position:absolute;inset:0;z-index:10;background:#FFF5F6;border:3px solid var(--rose);border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.4rem;transition:transform .4s cubic-bezier(.77,0,.18,1)}
+.shutter-closed{transform:translateY(0)}.shutter-open{transform:translateY(-105%)}
+#shutter .big{width:4rem;height:4rem;border-radius:50%;background:var(--rose-soft);color:var(--rose);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:.8rem}
+#shutter h3{font-size:1.2rem;font-weight:800;color:var(--rose)}
+#shutter p{font-size:.92rem;color:var(--muted);margin:.3rem 0 1rem}
+.pen{background:#fff;border:1px solid #F0B8C3;border-radius:16px;padding:.8rem;width:100%;margin-bottom:1rem}
+.pen small{font-weight:700;font-size:.8rem;color:var(--muted)}
+.pen strong{display:block;font-size:1.6rem;color:var(--rose);font-weight:800}
+#reopenShutterBtn{width:100%;background:var(--ink);color:#fff;border:0;border-radius:16px;padding:.8rem;font-weight:800}
+#reopenShutterBtn:hover{background:#3C4352}
+
+#notificationFeed{display:flex;flex-direction:column;gap:.5rem;max-height:340px;overflow-y:auto;font-size:.9rem}
+.notif{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:.6rem .8rem;line-height:1.4}
+.notif time{display:block;font-size:.74rem;color:var(--muted);font-weight:700}
+.notif.warn{background:var(--rose-soft);border-color:#F0B8C3;color:#8F2038}
+.btn{width:100%;background:var(--blue-soft);color:var(--blue);border:1px solid #C3D8EC;border-radius:14px;padding:.6rem;font-weight:800;display:flex;justify-content:center;gap:.5rem}
+.btn:hover{background:#D3E4F4}
+#serialConsole{margin-top:.6rem;font-size:.82rem;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem;color:var(--muted);height:4.6rem;overflow-y:auto}
+.callout{background:var(--amber-soft);border-radius:18px;padding:.9rem 1rem;font-size:.9rem;color:#5F3A00}
+.callout i{color:var(--amber);margin-right:.3rem}
+
+footer{background:var(--card);border-top:1px solid var(--line);padding:.8rem 1rem;text-align:center;font-size:.85rem;color:var(--muted)}
+#scanlineOverlay{position:fixed;inset:0;pointer-events:none;z-index:50;background:linear-gradient(rgba(255,255,255,0) 50%,rgba(60,40,30,.05) 50%);background-size:100% 4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hl">
+    <span class="tag"><i class="fa-solid fa-building-shield"></i> Concession Valenciennois #2041-B</span>
+    <span class="muted">Terminal : CORPUS-NODE-089</span>
+    <span class="muted">Matricule : <strong style="color:var(--ink)">88 214 (Marie)</strong></span>
+  </div>
+  <div class="hl">
+    <span class="muted">Lignes d'écran :</span>
+    <button id="toggleScanlines" class="chip">OFF</button>
+    <span class="muted">Son :</span>
+    <button id="toggleAudio" class="chip" aria-label="Activer ou couper le son"><i class="fa-solid fa-volume-high"></i></button>
+    <span id="systemClock">12:00:00</span>
+  </div>
+</header>
+
+<main>
+  <!-- GAUCHE -->
+  <section>
+    <div class="card">
+      <h1><i class="fa-solid fa-droplet"></i> LA VEINE <span class="ver">v4.1.9</span></h1>
+      <p class="lead">Compagnie du Réel · Surveillance de captation continue. Votre humanité alimente le modèle général d'IA (intelligence artificielle).</p>
+      <div class="status"><span class="muted">Statut du réseau</span><span class="live"><span class="dot"></span> Concession active</span></div>
+    </div>
+
+    <div class="card">
+      <h2><span><i class="fa-solid fa-chart-line" style="color:var(--blue)"></i> Métriques neurales</span><small>Fraîcheur du réel</small></h2>
+      <div class="row"><span>Jauge de demi-vie (originalité)</span><b id="halfLifeVal" style="color:var(--teal)">61 %</b></div>
+      <div class="bar"><div id="halfLifeBar" style="width:61%"></div></div>
+      <p class="note">Dégradation progressive de la rareté de vos gestes.</p>
+      <div class="two">
+        <div class="stat"><span>Points surprise</span><strong id="surpriseScore" style="color:var(--teal)">+74 pts</strong><span>Valeur par geste rare</span></div>
+        <div class="stat"><span>Prévisibilité</span><strong id="predictabilityScore" style="color:var(--amber)">22 %</strong><span>Risque d'uniformisation</span></div>
+      </div>
+      <div class="sensors">
+        <h3><span>Capteurs du vêtement (gilet Corpus)</span><i class="fa-solid fa-microchip"></i></h3>
+        <div class="row"><span>Luminosité ambiante</span><b id="sensorLight">620 Lux</b></div>
+        <div class="row"><span>Chaleur humaine</span><b id="sensorTemp" style="color:var(--teal)">36.8 °C</b></div>
+        <div class="row" style="margin:0"><span>Entropie neurale</span><b id="sensorEntropy" style="color:var(--blue)">0.89 H</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span><i class="fa-solid fa-map-location-dot" style="color:var(--amber)"></i> Carte des vides (GPS 2041)</span><small>Valenciennois</small></h2>
+      <div class="map">
+        <div class="zone z-sat">Centre<small>Saturé</small></div>
+        <div class="zone z-ok">Anzin<small>+8,50 €/h</small></div>
+        <div class="zone z-ok">Arenberg<small>+12,00 €/h</small></div>
+        <div class="zone z-res"><i class="fa-solid fa-lock"></i><small>Opacité</small></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--bg2);border:1px solid var(--line)"></i>Saturé (0 €)</span>
+        <span><i style="background:var(--teal)"></i>Non capté (rémunéré)</span>
+        <span><i style="background:#fff;border:1px dashed var(--muted)"></i>Réserve</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENTRE : TÉLÉPHONE -->
+  <section class="phoneWrap">
+    <div class="phone">
+      <div class="top">
+        <span>08:41</span>
+        <span class="lamp"><i></i> Lampe</span>
+        <span><i class="fa-solid fa-wifi"></i> <i class="fa-solid fa-battery-three-quarters"></i></span>
+      </div>
+      <div id="veinBar"></div>
+
+      <div id="appContainer">
+        <div id="shutter" class="shutter-open">
+          <div class="big"><i class="fa-solid fa-eye-slash"></i></div>
+          <h3>Interruption volontaire</h3>
+          <p>Volet mécanique fermé. Captation suspendue.</p>
+          <div class="pen"><small>Pénalité de liberté</small><strong>-14,80 €</strong><small>Soustrait de votre revenu de contribution.</small></div>
+          <button id="reopenShutterBtn"><i class="fa-solid fa-rotate-left"></i> Rouvrir l'œil (reprendre)</button>
+        </div>
+
+        <div class="revenue">
+          <small>Revenu de contribution du jour</small>
+          <div id="revenueDisplay">0,00 €</div>
+          <span id="proofStatus">● Preuve de vie humaine : validée</span>
+        </div>
+
+        <div class="cam">
+          <video id="webcam" autoplay playsinline muted></video>
+          <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+          <div id="arBox" class="off"><span>Geste authentique</span><span>Confiance : 98,4 %</span></div>
+          <div id="camFallback"><i class="fa-solid fa-video-slash"></i>Caméra éteinte. Elle s'allume au lancement d'une mission.</div>
+          <div id="recBadge" class="off">Captation active</div>
+        </div>
+
+        <div>
+          <div class="mh"><span>Missions du jour (2041)</span><span>3 disponibles</span></div>
+          <div id="missionList"></div>
+        </div>
+
+        <div class="acts">
+          <button id="startBtn" class="act go"><i class="fa-solid fa-play"></i>Accepter</button>
+          <button id="refuseBtn" class="act no"><i class="fa-solid fa-xmark"></i>Refuser</button>
+          <button id="stopBtn" class="act end"><i class="fa-solid fa-square"></i>Terminer</button>
+        </div>
+
+        <button id="horsCorpusBtn">
+          <span style="display:flex;align-items:center;gap:.7rem">
+            <span class="ic"><i class="fa-solid fa-power-off"></i></span>
+            <span>Bouton Hors Corpus<small>Fermer l'œil de la lampe</small></span>
+          </span>
+          <em>Volet mécanique</em>
+        </button>
+
+        <div class="foot">
+          <span id="appStateText" class="idle">En attente de mission</span>
+          <span id="usbStatus" title="Cliquer pour connecter le matériel USB"><i class="fa-solid fa-plug"></i> Démo (USB off)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DROITE -->
+  <section>
+    <div class="card">
+      <h2><span><i class="fa-solid fa-rss" style="color:var(--rose)"></i> Feed de captation</span></h2>
+      <div id="notificationFeed"></div>
+    </div>
+
+    <div class="card">
+      <h2><span><i class="fa-brands fa-usb" style="color:var(--blue)"></i> Objet connecté (USB série)</span></h2>
+      <p class="note" style="margin:0 0 .7rem">Lier le gilet physique (Arduino ou ESP32) à la console.</p>
+      <button id="connectSerialBtn" class="btn"><i class="fa-solid fa-link"></i> Connecter l'objet USB</button>
+      <div id="serialConsole">> Mode démonstration autonome. Attente de liaison série...</div>
+    </div>
+
+    <div class="callout"><i class="fa-solid fa-triangle-exclamation"></i><strong>Rappel directive 2041 :</strong> tout refus de captation répété entraîne la suspension immédiate du revenu de contribution de base.</div>
+  </section>
+</main>
+
+<footer>LA VEINE (2041) — Design prospectif · Master 2 Humanités numériques · Valenciennes</footer>
+<div id="scanlineOverlay" class="hidden"></div>
+
+<script>
+const MISSIONS = [
+  { id: 0, title: "Marcher dans la rue", detail: "Place d’Armes, Valenciennes · 12 min · 4,00 €", reward: 4.00, risk: "Faible saturation" },
+  { id: 1, title: "Parler à un inconnu", detail: "Conversation spontanée · 8 min · 6,50 €", reward: 6.50, risk: "Haute valeur d'entropie" },
+  { id: 2, title: "Gestes de cuisine", detail: "Cuisine sans recette · 15 min · 5,00 €", reward: 5.00, risk: "Captation motrice fine" }
+];
+const NOTIFICATIONS_POOL = [
+  "+0,40 € : Votre rire a été jugé authentique par le modèle.",
+  "Imperfection détectée dans votre geste : valorisée (+0,15 €).",
+  "+0,25 € : Hésitation spontanée détectée. Modèle enrichi.",
+  "Votre voix enrichit la réserve de contenus humains.",
+  "Alerte : regarder la caméra réduit la valeur du contenu.",
+  "Période de prévisibilité : nous suggérons de changer d'itinéraire."
+];
+let state = "IDLE", currentMission = 0, revenue = 0.00, halfLife = 61, predictability = 22, timerTick = 0;
+let audioEnabled = true, webcamStream = null;
+
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playBeep(freq = 440, type = 'sine', duration = 0.1) {
+  if (!audioEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  } catch (e) { console.log('Audio error:', e); }
+}
+function playWarningSound() {
+  if (!audioEnabled) return;
+  playBeep(220, 'sawtooth', 0.3);
+  setTimeout(() => playBeep(180, 'sawtooth', 0.4), 200);
+}
+
+const $ = id => document.getElementById(id);
+setInterval(() => { $('systemClock').textContent = new Date().toTimeString().split(' ')[0]; }, 1000);
+
+function renderMissions() {
+  const container = $('missionList');
+  container.innerHTML = '';
+  MISSIONS.forEach((m, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'mission' + (currentMission === idx ? ' active' : '');
+    btn.onclick = () => { currentMission = idx; renderMissions(); playBeep(600, 'sine', 0.05); };
+    btn.innerHTML = `<div class="t"><span>${m.title}</span><b>+${m.reward.toFixed(2).replace('.', ',')} €</b></div><div class="d">${m.detail}</div>`;
+    container.appendChild(btn);
+  });
+}
+
+function pushNotification(msg, isWarning = false) {
+  const feed = $('notificationFeed');
+  const item = document.createElement('div');
+  item.className = 'notif' + (isWarning ? ' warn' : '');
+  const time = new Date().toTimeString().split(' ')[0];
+  item.innerHTML = `<time>${time}</time>${msg}`;
+  feed.prepend(item);
+  while (feed.children.length > 8) feed.lastChild.remove();
+}
+
+async function startWebcam() {
+  if (webcamStream) return;
+  try {
+    webcamStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    $('webcam').srcObject = webcamStream;
+    $('camFallback').classList.add('hidden');
+    $('recBadge').classList.remove('off');
+    $('arBox').classList.remove('off');
+  } catch (e) {
+    $('camFallback').innerHTML = `<p class="warn" style="font-weight:700">Caméra non disponible ou bloquée.</p>`;
+  }
+}
+function stopWebcam() {
+  if (webcamStream) { webcamStream.getTracks().forEach(t => t.stop()); webcamStream = null; }
+  $('webcam').srcObject = null;
+  $('camFallback').classList.remove('hidden');
+  $('recBadge').classList.add('off');
+  $('arBox').classList.add('off');
+}
+
+function setAppState(newState) {
+  state = newState;
+  const appText = $('appStateText');
+  if (state === 'ACTIVE') {
+    appText.textContent = "Captation active : contribution valorisée";
+    appText.className = "ok";
+    startWebcam();
+    pushNotification(`Mission acceptée : "${MISSIONS[currentMission].title}". Enregistrement actif.`);
+    playBeep(880, 'sine', 0.15);
+  } else if (state === 'REFUSED') {
+    appText.textContent = "Non-conformité : revenu réduit";
+    appText.className = "bad";
+    stopWebcam();
+    pushNotification("Avis : le refus répété suspend le revenu de base.", true);
+    playWarningSound();
+  } else if (state === 'SHUTTER_CLOSED') {
+    appText.textContent = "L'œil est fermé (Hors Corpus)";
+    appText.className = "warn";
+    stopWebcam();
+    playWarningSound();
+  } else {
+    appText.textContent = "En attente de mission";
+    appText.className = "idle";
+    stopWebcam();
+  }
+}
+
+$('startBtn').onclick = () => setAppState('ACTIVE');
+$('refuseBtn').onclick = () => setAppState('REFUSED');
+$('stopBtn').onclick = () => setAppState('IDLE');
+
+$('horsCorpusBtn').onclick = () => {
+  $('shutter').classList.remove('shutter-open');
+  $('shutter').classList.add('shutter-closed');
+  setAppState('SHUTTER_CLOSED');
+  pushNotification("PÉNALITÉ (-14,80 €) : volet mécanique fermé.", true);
+  revenue = Math.max(0, revenue - 14.80);
+  $('revenueDisplay').textContent = revenue.toFixed(2).replace('.', ',') + ' €';
+};
+$('reopenShutterBtn').onclick = () => {
+  $('shutter').classList.remove('shutter-closed');
+  $('shutter').classList.add('shutter-open');
+  setAppState('IDLE');
+  pushNotification("Reprise : volet mécanique rouvert.");
+  playBeep(520, 'sine', 0.1);
+};
+
+$('toggleScanlines').onclick = (e) => {
+  const overlay = $('scanlineOverlay');
+  if (overlay.classList.contains('hidden')) { overlay.classList.remove('hidden'); e.target.textContent = 'ON'; }
+  else { overlay.classList.add('hidden'); e.target.textContent = 'OFF'; }
+};
+$('toggleAudio').onclick = () => {
+  audioEnabled = !audioEnabled;
+  $('toggleAudio').innerHTML = audioEnabled
+    ? '<i class="fa-solid fa-volume-high"></i>'
+    : '<i class="fa-solid fa-volume-xmark"></i>';
+};
+
+$('connectSerialBtn').onclick = async () => {
+  const consoleEl = $('serialConsole');
+  if (!("serial" in navigator)) {
+    consoleEl.textContent = "> Erreur : navigateur WebSerial non supporté (utiliser Chrome ou Edge).";
+    return;
+  }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 9600 });
+    consoleEl.textContent = "> Objet gilet connecté sur le port série USB.";
+    $('usbStatus').innerHTML = '<i class="fa-solid fa-plug"></i> Matériel USB connecté';
+    $('usbStatus').className = 'ok';
+  } catch (e) {
+    consoleEl.textContent = "> Échec de connexion série USB.";
+  }
+};
+
+setInterval(() => {
+  if (state !== 'ACTIVE') return;
+  timerTick++;
+  revenue += 0.02;
+  $('revenueDisplay').textContent = revenue.toFixed(2).replace('.', ',') + ' €';
+  if (timerTick % 5 === 0) {
+    halfLife = Math.max(10, Math.min(99, halfLife + (Math.random() > 0.5 ? -1 : 1)));
+    $('halfLifeVal').textContent = halfLife + ' %';
+    $('halfLifeBar').style.width = halfLife + '%';
+    predictability = Math.max(5, Math.min(85, predictability + (Math.random() > 0.4 ? 1 : -1)));
+    $('predictabilityScore').textContent = predictability + ' %';
+  }
+  const arBox = $('arBox');
+  arBox.style.top = (Math.floor(Math.random() * 50) + 10) + '%';
+  arBox.style.left = (Math.floor(Math.random() * 50) + 10) + '%';
+  if (timerTick % 7 === 0) {
+    pushNotification(NOTIFICATIONS_POOL[Math.floor(Math.random() * NOTIFICATIONS_POOL.length)]);
+    playBeep(700, 'sine', 0.04);
+  }
+}, 1000);
+
+window.onload = () => {
+  renderMissions();
+  pushNotification("Système LA VEINE initialisé. Prêt pour la captation.");
+};
+</script>
+</body>
+</html>
